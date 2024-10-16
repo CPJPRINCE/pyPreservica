@@ -1,3 +1,4 @@
+
 """
 pyPreservica EntityAPI module definition
 
@@ -16,7 +17,6 @@ from datetime import timedelta, timezone
 from io import BytesIO
 from time import sleep
 from typing import Any, Generator, Tuple, Iterable, Union, Callable
-
 
 from pyPreservica.common import *
 
@@ -738,8 +738,51 @@ class EntityAPI(AuthenticatedAPI):
             self.token = self.__token__()
             return self.update_identifiers(entity, identifier_type, identifier_value)
         else:
-            logger.error(response)
-            raise RuntimeError(response.status_code, "update_identifiers failed")
+            logger.error(request)
+            raise RuntimeError(request.status_code, "delete_identifier failed")
+
+
+    def add_identifier(self, entity: Entity, identifier_type: str, identifier_value: str):
+        """
+             Add a new identifier to an entity
+
+             Returns the internal identifier DB key
+
+            :param entity: The Entity
+            :param identifier_type: The identifier type
+            :param identifier_value: The identifier value
+          """
+
+        if self.major_version < 7 and self.minor_version < 1:
+            raise RuntimeError("add_identifier API call is not available when connected to a v6.0 System")
+
+        headers = {HEADER_TOKEN: self.token, 'Content-Type': 'application/xml;charset=UTF-8'}
+
+        xml_object = xml.etree.ElementTree.Element('Identifier', {"xmlns": self.xip_ns})
+        xml.etree.ElementTree.SubElement(xml_object, "Type").text = identifier_type
+        xml.etree.ElementTree.SubElement(xml_object, "Value").text = identifier_value
+        xml.etree.ElementTree.SubElement(xml_object, "Entity").text = entity.reference
+        end_point = f"/{entity.path}/{entity.reference}/identifiers"
+        xml_request = xml.etree.ElementTree.tostring(xml_object, encoding='utf-8')
+        logger.debug(xml_request)
+        request = self.session.post(f'{self.protocol}://{self.server}/api/entity{end_point}', data=xml_request,
+                                    headers=headers)
+        if request.status_code == requests.codes.ok:
+            xml_string = str(request.content.decode("utf-8"))
+            identifier_response = xml.etree.ElementTree.fromstring(xml_string)
+            aip_id = identifier_response.find(f'.//{{{self.xip_ns}}}ApiId')
+            if hasattr(aip_id, 'text'):
+                return aip_id.text
+            else:
+                return None
+        elif request.status_code == requests.codes.unauthorized:
+            self.token = self.__token__()
+            return self.add_identifier(entity, identifier_type, identifier_value)
+        else:
+            exception = HTTPException(entity.reference, request.status_code, request.url, "add_identifier",
+                                      request.content.decode('utf-8'))
+            logger.error(exception)
+            raise exception
 
     def delete_relationships(self, entity: Entity, relationship_type: str = None):
         """
