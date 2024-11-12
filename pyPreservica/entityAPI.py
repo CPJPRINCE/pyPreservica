@@ -2759,7 +2759,7 @@ class EntityAPI(AuthenticatedAPI):
             logger.error(exception)
             raise exception
 
-    def delete_asset(self, asset: Asset, operator_comment: str, supervisor_comment: str, credentials_path: str = "credentials.properties", credentials_path: str = "credentials.properties"):
+    def delete_asset(self, asset: Asset, operator_comment: str, supervisor_comment: str):
         """
         Initiate and approve the deletion of an asset.
 
@@ -2869,4 +2869,3 @@ class EntityAPI(AuthenticatedAPI):
                                   "_delete_entity", request.content.decode('utf-8'))
         logger.error(exception)
         raise exception
-
