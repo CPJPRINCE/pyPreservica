@@ -28,9 +28,8 @@ from urllib3.util import Retry
 import requests
 from requests.adapters import HTTPAdapter
 from typing import TypeVar
-from datetime import datetime
-from dateutil.parser import parse
-import dateutil.tz
+import datetime
+import dateutil
 
 import pyPreservica
 
