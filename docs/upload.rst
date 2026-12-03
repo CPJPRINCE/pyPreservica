@@ -540,7 +540,7 @@ XML files.
 
 .. code-block:: python
 
-    cvs_to_xml(csv_file="my-spreadsheet.csv", root_element="Metadata", file_name_column="filename", xml_namespace="https://test.com/Metadata")
+    csv_to_xml(csv_file="my-spreadsheet.csv", root_element="Metadata", file_name_column="filename", xml_namespace="https://test.com/Metadata")
 
 This will read the ``my-spreadsheet.csv`` csv file and create a set of XML documents, one for each row in the csv file.
 The XML files will be named after the value in the filename column.
@@ -562,7 +562,7 @@ You can create a XSD schema for the documents by calling
 
 .. code-block:: python
 
-    cvs_to_xsd(csv_file="my-spreadsheet.csv", root_element="Metadata", xml_namespace="https://test.com/Metadata")
+    csv_to_xsd(csv_file="my-spreadsheet.csv", root_element="Metadata", xml_namespace="https://test.com/Metadata")
 
 Which will generate a document ``Metadata.xsd``
 
@@ -588,7 +588,7 @@ display. You can generate one by calling
 
 .. code-block:: python
 
-    cvs_to_cmis_xslt(csv_file="my-spreadsheet.csv", root_element="Metadata", title="My Metadata Title",
+    csv_to_cmis_xslt(csv_file="my-spreadsheet.csv", root_element="Metadata", title="My Metadata Title",
            xml_namespace="https://test.com/Metadata")
 
 You can also auto-generate a custom search index document which will add indexes for each column in the spreadsheet
@@ -691,7 +691,7 @@ https://developer.twitter.com/
 
 You will need the consumer key and secret. Your twitter API keys and tokens should be guarded very carefully.
 
-.. note::
+.. warning::
     Twitter no longer provides free API read access.
     See: https://developer.twitter.com/
 
@@ -704,6 +704,8 @@ You also need to tell the call which folder you want the tweet assets to be inge
 The twitter API Consumer Keys can either be passed as arguments to the call or be specified in the credential.properties
 file or an environment variable using the keys:  ``TWITTER_CONSUMER_KEY`` and ``TWITTER_SECRET_KEY``
 
+
+
 .. code-block:: python
 
     upload = UploadAPI()
@@ -714,6 +716,17 @@ file or an environment variable using the keys:  ``TWITTER_CONSUMER_KEY`` and ``
     folder = entity.folder(folder_id)
 
     upload.ingest_twitter_feed(twitter_user=twitter_name, num_tweets=number_tweets, folder=folder, twitter_consumer_key="xxxx", twitter_secret_key="zzzz")
+
+
+
+
+.. note::
+    If you need a free alternative to the paid for Twitter API and you only need to ingest
+    your own tweets, then you could try the preserva-tweet command line application https://pypi.org/project/preserva-tweet/
+
+    This library provides a Python module which will ingest a Twitter export zip file into Preservica
+    as individual tweets with any attached media files such as images or video.
+    The tweets can then be rendered directly from within Preservica.
 
 
 
